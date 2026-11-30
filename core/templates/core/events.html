@@ -1,0 +1,169 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>VolunteerConnect | Events</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Arial, sans-serif;
+        }
+
+        body {
+            background: #f4f8f5;
+            color: #243b30;
+        }
+
+        header {
+            background: #123d2b;
+            color: white;
+            padding: 22px 40px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        header h2 {
+            font-size: 23px;
+        }
+
+        header a {
+            color: white;
+            text-decoration: none;
+            background: #28734c;
+            padding: 10px 18px;
+            border-radius: 8px;
+        }
+
+        .container {
+            padding: 40px;
+            max-width: 1200px;
+            margin: auto;
+        }
+
+        .heading {
+            margin-bottom: 30px;
+        }
+
+        .heading h1 {
+            font-size: 30px;
+            margin-bottom: 8px;
+        }
+
+        .heading p {
+            color: #718078;
+        }
+
+        .event-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+            gap: 22px;
+        }
+
+        .event-card {
+            background: white;
+            padding: 25px;
+            border-radius: 15px;
+            border: 1px solid #e6eee8;
+            box-shadow: 0 4px 15px #00000009;
+            transition: 0.3s;
+        }
+
+        .event-card:hover {
+            transform: translateY(-5px);
+        }
+
+        .event-icon {
+            font-size: 32px;
+            margin-bottom: 15px;
+        }
+
+        .event-card h2 {
+            color: #17633c;
+            margin-bottom: 14px;
+            font-size: 21px;
+        }
+
+        .event-card p {
+            color: #64766b;
+            margin: 12px 0;
+            line-height: 1.6;
+        }
+
+        .empty {
+            background: white;
+            padding: 40px;
+            text-align: center;
+            border-radius: 15px;
+        }
+
+        footer {
+            text-align: center;
+            padding: 25px;
+            color: #718078;
+        }
+
+        @media(max-width: 600px) {
+            header {
+                padding: 18px;
+            }
+
+            .container {
+                padding: 22px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <header>
+        <h2>🌿 VolunteerConnect</h2>
+        <a href="{% url 'dashboard' %}">← Dashboard</a>
+    </header>
+
+    <main class="container">
+
+        <div class="heading">
+            <h1>Explore Events 🌟</h1>
+            <p>Find opportunities and make a difference in your community.</p>
+        </div>
+
+        {% if events %}
+            <div class="event-grid">
+
+                {% for event in events %}
+                    <div class="event-card">
+                        <div class="event-icon">🌱</div>
+
+                        <h2>{{ event.title }}</h2>
+
+                        <p>{{ event.description }}</p>
+
+                        <p>📅 {{ event.date|date:"d M Y" }}</p>
+
+                        <p>📍 {{ event.location }}</p>
+                    </div>
+                {% endfor %}
+
+            </div>
+        {% else %}
+            <div class="empty">
+                <h2>No Events Available</h2>
+                <p>New events will appear here soon!</p>
+            </div>
+        {% endif %}
+
+    </main>
+
+    <footer>
+        © 2026 VolunteerConnect | Together We Make a Difference 💚
+    </footer>
+
+</body>
+</html>

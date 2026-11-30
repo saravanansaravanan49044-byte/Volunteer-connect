@@ -1,0 +1,273 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>VolunteerConnect | My Shifts</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Arial, sans-serif;
+        }
+
+        body {
+            background: #f3f8f4;
+            color: #243b30;
+        }
+
+        header {
+            background: #123d2b;
+            color: white;
+            padding: 22px 6%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        header h2 {
+            font-size: 23px;
+        }
+
+        header a {
+            color: white;
+            text-decoration: none;
+            background: #28734c;
+            padding: 10px 18px;
+            border-radius: 8px;
+        }
+
+        .container {
+            max-width: 1150px;
+            margin: 35px auto;
+            padding: 0 20px;
+        }
+
+        .heading {
+            margin-bottom: 25px;
+        }
+
+        .heading h1 {
+            font-size: 30px;
+            margin-bottom: 8px;
+        }
+
+        .heading p {
+            color: #718078;
+        }
+
+        .messages {
+            margin-bottom: 20px;
+        }
+
+        .message {
+            background: #e1f4e6;
+            color: #17633c;
+            padding: 13px;
+            border-radius: 8px;
+            margin-bottom: 8px;
+        }
+
+        .shift-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 22px;
+        }
+
+        .shift-card {
+            background: white;
+            padding: 25px;
+            border-radius: 15px;
+            box-shadow: 0 4px 15px #0000000c;
+            border: 1px solid #e7eee8;
+            transition: 0.3s;
+        }
+
+        .shift-card:hover {
+            transform: translateY(-5px);
+        }
+
+        .shift-icon {
+            font-size: 32px;
+            margin-bottom: 15px;
+        }
+
+        .shift-card h2 {
+            color: #17633c;
+            margin-bottom: 12px;
+        }
+
+        .detail {
+            color: #64756a;
+            margin: 10px 0;
+            font-size: 14px;
+        }
+
+        .capacity {
+            background: #edf7ef;
+            padding: 12px;
+            border-radius: 8px;
+            margin: 18px 0;
+            color: #17633c;
+            font-weight: 600;
+        }
+
+        button {
+            width: 100%;
+            padding: 12px;
+            border: none;
+            border-radius: 8px;
+            color: white;
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .join {
+            background: #23834d;
+        }
+
+        .join:hover {
+            background: #17633c;
+        }
+
+        .withdraw {
+            background: #c94c4c;
+        }
+
+        .withdraw:hover {
+            background: #a52d2d;
+        }
+
+        .full {
+            background: #9a9a9a;
+            cursor: not-allowed;
+        }
+
+        .joined {
+            color: #23834d;
+            font-weight: bold;
+            margin-bottom: 12px;
+        }
+
+        .empty {
+            background: white;
+            padding: 40px;
+            border-radius: 15px;
+            text-align: center;
+            color: #718078;
+        }
+
+        @media(max-width: 600px) {
+            header {
+                flex-direction: column;
+                gap: 15px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+    <h2>🌿 VolunteerConnect</h2>
+    <a href="{% url 'dashboard' %}">← Dashboard</a>
+</header>
+
+<div class="container">
+
+    <div class="heading">
+        <h1>Available Shifts ⏰</h1>
+        <p>Choose your preferred shift and become part of the change!</p>
+    </div>
+
+    <div class="messages">
+        {% for message in messages %}
+            <div class="message">{{ message }}</div>
+        {% endfor %}
+    </div>
+
+    {% if shifts %}
+        <div class="shift-grid">
+
+            {% for shift in shifts %}
+
+                <div class="shift-card">
+
+                    <div class="shift-icon">🌱</div>
+
+                    <h2>{{ shift.title }}</h2>
+
+                    <p class="detail">
+                        📅 Event: {{ shift.zone.event.title }}
+                    </p>
+
+                    <p class="detail">
+                        📍 Zone: {{ shift.zone.name }}
+                    </p>
+
+                    <p class="detail">
+                        🕒 Start: {{ shift.start_time|time:"h:i A" }}
+                    </p>
+
+                    <p class="detail">
+                        🕒 End: {{ shift.end_time|time:"h:i A" }}
+                    </p>
+
+                    <div class="capacity">
+                        👥 Booked: {{ shift.booked_count }} /
+                        {{ shift.capacity }}
+                    </div>
+
+                    {% if shift.id in my_signups %}
+
+                        <p class="joined">✓ You have joined this shift!</p>
+
+                        <form method="POST"
+                              action="{% url 'withdraw_shift' shift.id %}">
+                            {% csrf_token %}
+                            <button type="submit" class="withdraw">
+                                Withdraw Shift
+                            </button>
+                        </form>
+
+                    {% elif shift.booked_count >= shift.capacity %}
+
+                        <button class="full" disabled>
+                            Shift Full
+                        </button>
+
+                    {% else %}
+
+                        <form method="POST"
+                              action="{% url 'book_shift' shift.id %}">
+                            {% csrf_token %}
+                            <button type="submit" class="join">
+                                + Join This Shift
+                            </button>
+                        </form>
+
+                    {% endif %}
+
+                </div>
+
+            {% endfor %}
+
+        </div>
+
+    {% else %}
+
+        <div class="empty">
+            <h2>No Shifts Available</h2>
+            <p>Please check again later!</p>
+        </div>
+
+    {% endif %}
+
+</div>
+
+</body>
+</html>

@@ -1,0 +1,182 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Profile | Volunteer Connect</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            min-height: 100vh;
+            background: #f1f8f2;
+            padding: 30px 15px;
+        }
+
+        .container {
+            max-width: 750px;
+            margin: auto;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #1b5e20, #43a047);
+            color: white;
+            padding: 35px;
+            border-radius: 18px 18px 0 0;
+            text-align: center;
+        }
+
+        .avatar {
+            width: 85px;
+            height: 85px;
+            background: white;
+            color: #2e7d32;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 35px;
+            font-weight: bold;
+            margin: 0 auto 15px;
+        }
+
+        .header h1 {
+            margin-bottom: 8px;
+        }
+
+        .card {
+            background: white;
+            padding: 30px;
+            border-radius: 0 0 18px 18px;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.08);
+        }
+
+        .card h2 {
+            color: #1b5e20;
+            margin-bottom: 25px;
+        }
+
+        .detail {
+            padding: 16px;
+            margin-bottom: 15px;
+            background: #f4faf4;
+            border-radius: 10px;
+            border-left: 4px solid #43a047;
+        }
+
+        .detail p {
+            color: #777;
+            font-size: 13px;
+            margin-bottom: 7px;
+        }
+
+        .detail h3 {
+            color: #245b2b;
+            font-size: 17px;
+            overflow-wrap: anywhere;
+        }
+
+        .buttons {
+            display: flex;
+            gap: 12px;
+            margin-top: 25px;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            flex: 1;
+            min-width: 130px;
+            text-align: center;
+            padding: 13px;
+            border-radius: 8px;
+            text-decoration: none;
+            font-weight: bold;
+        }
+
+        .back {
+            background: #2e7d32;
+            color: white;
+        }
+
+        .logout {
+            background: #e8f5e9;
+            color: #1b5e20;
+        }
+
+        .btn:hover {
+            opacity: 0.85;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <div class="header">
+        <div class="avatar">
+            {{ request.user.username|first|upper }}
+        </div>
+
+        <h1>My Profile</h1>
+        <p>Volunteer Connect Member</p>
+    </div>
+
+    <div class="card">
+
+        <h2>Account Information</h2>
+
+        <div class="detail">
+            <p>USERNAME</p>
+            <h3>{{ request.user.username }}</h3>
+        </div>
+
+        <div class="detail">
+            <p>EMAIL ADDRESS</p>
+            <h3>{{ request.user.email|default:"Not provided" }}</h3>
+        </div>
+
+        <div class="detail">
+            <p>ACCOUNT ROLE</p>
+            <h3>{{ request.user.get_role_display }}</h3>
+        </div>
+
+        <div class="detail">
+            <p>DATE JOINED</p>
+            <h3>{{ request.user.date_joined|date:"d M Y" }}</h3>
+        </div>
+
+        <div class="detail">
+            <p>ACCOUNT STATUS</p>
+            <h3>
+                {% if request.user.is_active %}
+                    Active
+                {% else %}
+                    Inactive
+                {% endif %}
+            </h3>
+        </div>
+
+        <div class="buttons">
+            <a href="{% url 'dashboard' %}" class="btn back">
+                Back to Dashboard
+            </a>
+
+            <a href="{% url 'logout' %}" class="btn logout">
+                Logout
+            </a>
+        </div>
+
+    </div>
+
+</div>
+
+</body>
+</html>

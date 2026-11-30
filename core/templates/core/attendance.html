@@ -1,0 +1,280 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Attendance | VolunteerConnect</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            background: #f1f7f3;
+            color: #173d2c;
+        }
+
+        .sidebar {
+            width: 250px;
+            height: 100vh;
+            background: #10432f;
+            color: white;
+            position: fixed;
+            padding: 30px 20px;
+        }
+
+        .sidebar h2 {
+            margin-bottom: 45px;
+        }
+
+        .sidebar a {
+            display: block;
+            color: white;
+            text-decoration: none;
+            padding: 15px;
+            margin: 10px 0;
+            border-radius: 10px;
+        }
+
+        .sidebar a:hover {
+            background: #287b54;
+        }
+
+        .main {
+            margin-left: 250px;
+            padding: 40px;
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+        }
+
+        .header h1 {
+            font-size: 30px;
+        }
+
+        .welcome {
+            background: white;
+            padding: 14px 20px;
+            border-radius: 12px;
+        }
+
+        .banner {
+            background: linear-gradient(120deg, #176341, #43a878);
+            color: white;
+            padding: 30px;
+            border-radius: 18px;
+            margin-bottom: 30px;
+        }
+
+        .banner h2 {
+            margin-bottom: 12px;
+        }
+
+        .table-box {
+            background: white;
+            padding: 25px;
+            border-radius: 16px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.05);
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+
+        th, td {
+            padding: 16px 12px;
+            text-align: left;
+            border-bottom: 1px solid #e6eee8;
+        }
+
+        th {
+            background: #e5f4e9;
+            color: #175b39;
+        }
+
+        .btn {
+            border: none;
+            padding: 9px 13px;
+            border-radius: 7px;
+            cursor: pointer;
+            color: white;
+            margin: 3px;
+            font-weight: bold;
+        }
+
+        .present {
+            background: #219653;
+        }
+
+        .absent {
+            background: #d9534f;
+        }
+
+        .status {
+            font-weight: bold;
+            color: #176341;
+        }
+
+        .empty {
+            text-align: center;
+            padding: 30px;
+            color: #777;
+        }
+
+        .messages {
+            margin-bottom: 20px;
+        }
+
+        .message {
+            background: #d9f5e2;
+            color: #176341;
+            padding: 13px;
+            border-radius: 8px;
+            margin-bottom: 10px;
+        }
+
+        @media(max-width: 750px) {
+            .sidebar {
+                width: 100%;
+                height: auto;
+                position: relative;
+            }
+
+            .main {
+                margin-left: 0;
+                padding: 20px;
+            }
+
+            .header {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 15px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="sidebar">
+        <h2>🌿 VolunteerConnect</h2>
+
+        <a href="{% url 'dashboard' %}">🏠 Dashboard</a>
+        <a href="{% url 'events' %}">📅 Events</a>
+        <a href="{% url 'shifts' %}">⏰ My Shifts</a>
+        <a href="{% url 'attendance' %}">✅ Attendance</a>
+        <a href="{% url 'logout' %}">↪ Logout</a>
+    </div>
+
+    <div class="main">
+
+        <div class="header">
+            <h1>Attendance Management</h1>
+            <div class="welcome">👋 Hello, {{ request.user.username }}</div>
+        </div>
+
+        <div class="banner">
+            <h2>Track Volunteer Attendance! 💚</h2>
+            <p>Manage and update attendance for every registered volunteer.</p>
+        </div>
+
+        {% if messages %}
+            <div class="messages">
+                {% for message in messages %}
+                    <div class="message">{{ message }}</div>
+                {% endfor %}
+            </div>
+        {% endif %}
+
+        <div class="table-box">
+            <h2>Volunteer Attendance List</h2>
+
+            <table>
+                <thead>
+                    <tr>
+                        <th>Volunteer</th>
+                        <th>Event</th>
+                        <th>Zone</th>
+                        <th>Shift</th>
+                        <th>Current Status</th>
+                        <th>Update Attendance</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for signup in signups %}
+                    <tr>
+                        <td>{{ signup.volunteer.username }}</td>
+
+                        <td>{{ signup.shift.zone.event.title }}</td>
+
+                        <td>{{ signup.shift.zone.name }}</td>
+
+                        <td>{{ signup.shift.title }}</td>
+
+                        <td class="status">
+                            {% if signup.attendance %}
+                                {{ signup.attendance.get_status_display }}
+                            {% else %}
+                                Not Marked
+                            {% endif %}
+                        </td>
+
+                        <td>
+                            <form method="POST">
+                                {% csrf_token %}
+
+                                <input
+                                    type="hidden"
+                                    name="signup_id"
+                                    value="{{ signup.id }}"
+                                >
+
+                                <button
+                                    class="btn present"
+                                    type="submit"
+                                    name="status"
+                                    value="present"
+                                >
+                                    Present
+                                </button>
+
+                                <button
+                                    class="btn absent"
+                                    type="submit"
+                                    name="status"
+                                    value="absent"
+                                >
+                                    Absent
+                                </button>
+                            </form>
+                        </td>
+                    </tr>
+
+                    {% empty %}
+                    <tr>
+                        <td colspan="6" class="empty">
+                            No volunteers have joined any shifts yet.
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+    </div>
+
+</body>
+</html>
